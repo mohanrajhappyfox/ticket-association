@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ticket Associations - Security Vulnerability Discovery Flow</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #e0e7ff;
+      --success: #10b981;
+      --success-light: #d1fae5;
+      --warning: #f59e0b;
+      --warning-light: #fef3c7;
+      --danger: #ef4444;
+      --danger-light: #fee2e2;
+      --purple: #8b5cf6;
+      --purple-light: #ede9fe;
+      --cyan: #06b6d4;
+      --cyan-light: #cffafe;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-900: #111827;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-900);
+      line-height: 1.6;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      color: var(--gray-900);
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      margin: 2rem 0 1rem;
+      color: var(--gray-700);
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 0.5rem;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      margin: 1.5rem 0 1rem;
+      color: var(--gray-700);
+    }
+
+    .subtitle {
+      color: var(--gray-500);
+      margin-bottom: 2rem;
+    }
+
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    /* Ticket Type Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-incident { background: var(--danger-light); color: #b91c1c; }
+    .badge-problem { background: var(--warning-light); color: #b45309; }
+    .badge-change { background: var(--primary-light); color: #4338ca; }
+    .badge-release { background: var(--success-light); color: #047857; }
+    .badge-sr { background: var(--purple-light); color: #6d28d9; }
+
+    /* Priority Badge */
+    .badge-critical { background: #7f1d1d; color: white; }
+    .badge-high { background: var(--danger); color: white; }
+    .badge-medium { background: var(--warning); color: white; }
+
+    /* Ticket Preview */
+    .ticket-preview {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+
+    .ticket-header {
+      background: var(--gray-100);
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .ticket-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--gray-200);
+      background: white;
+    }
+
+    .ticket-tab {
+      padding: 1rem 1.5rem;
+      font-size: 0.875rem;
+      color: var(--gray-500);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .ticket-tab:hover {
+      color: var(--gray-700);
+    }
+
+    .ticket-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 500;
+    }
+
+    .ticket-content {
+      padding: 1.5rem;
+    }
+
+    /* Association Sections */
+    .association-section {
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    .association-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .association-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--gray-700);
+    }
+
+    .association-subtitle {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      margin-top: 0.25rem;
+    }
+
+    .association-items {
+      padding: 0.5rem;
+    }
+
+    .association-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .association-item:hover {
+      background: var(--gray-50);
+    }
+
+    .association-item-id {
+      font-weight: 600;
+      color: var(--primary);
+      margin-right: 0.75rem;
+    }
+
+    .association-item-title {
+      color: var(--gray-700);
+    }
+
+    .association-empty {
+      padding: 1rem;
+      text-align: center;
+      color: var(--gray-500);
+      font-style: italic;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #4338ca;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--gray-500);
+    }
+
+    .btn-ghost:hover {
+      background: var(--gray-100);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+    }
+
+    /* Flow Diagram */
+    .flow-diagram {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 2rem 0;
+      overflow-x: auto;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th, td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    th {
+      background: var(--gray-50);
+      font-weight: 600;
+      color: var(--gray-700);
+    }
+
+    tr:hover td {
+      background: var(--gray-50);
+    }
+
+    .check {
+      color: var(--success);
+      font-weight: bold;
+    }
+
+    .cross {
+      color: var(--danger);
+      font-weight: bold;
+    }
+
+    /* Info Box */
+    .info-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.5rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+    }
+
+    .info-box.danger {
+      background: var(--danger-light);
+      border-left-color: var(--danger);
+    }
+
+    .info-box.warning {
+      background: var(--warning-light);
+      border-left-color: var(--warning);
+    }
+
+    .info-box.success {
+      background: var(--success-light);
+      border-left-color: var(--success);
+    }
+
+    .info-box-title {
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .info-box.danger .info-box-title { color: var(--danger); }
+    .info-box.warning .info-box-title { color: var(--warning); }
+    .info-box.success .info-box-title { color: var(--success); }
+
+    .info-box p {
+      color: var(--gray-700);
+      font-size: 0.875rem;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    /* Section */
+    .section {
+      margin: 3rem 0;
+      padding-top: 2rem;
+      border-top: 1px solid var(--gray-200);
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0.5rem;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--gray-300);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 1.5rem;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -1.5rem;
+      top: 0.25rem;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid white;
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .timeline-item.sr::before { background: var(--purple); box-shadow: 0 0 0 2px var(--purple); }
+    .timeline-item.change::before { background: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+    .timeline-item.release::before { background: var(--success); box-shadow: 0 0 0 2px var(--success); }
+    .timeline-item.incident::before { background: var(--danger); box-shadow: 0 0 0 2px var(--danger); }
+    .timeline-item.problem::before { background: var(--warning); box-shadow: 0 0 0 2px var(--warning); }
+
+    .timeline-content {
+      background: white;
+      border-radius: 8px;
+      padding: 1rem;
+      border: 1px solid var(--gray-200);
+    }
+
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .timeline-title {
+      font-weight: 600;
+    }
+
+    .timeline-date {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+    }
+
+    /* Status Badge */
+    .status {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .status-open { background: var(--primary-light); color: var(--primary); }
+    .status-in-progress { background: var(--warning-light); color: #b45309; }
+    .status-resolved { background: var(--success-light); color: #047857; }
+    .status-closed { background: var(--gray-200); color: var(--gray-700); }
+
+    /* Link */
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Stat Cards */
+    .stat-card {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--gray-500);
+    }
+
+    /* Security specific */
+    .severity-critical {
+      background: linear-gradient(135deg, #7f1d1d, #991b1b);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+
+    .severity-high {
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+
+    /* Navigation */
+    .nav {
+      background: white;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 1rem;
+      z-index: 100;
+    }
+
+    .nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      list-style: none;
+    }
+
+    .nav a {
+      display: block;
+      padding: 0.5rem 1rem;
+      background: var(--gray-100);
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--gray-700);
+      font-size: 0.875rem;
+      transition: all 0.2s;
+    }
+
+    .nav a:hover {
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+    }
+
+    /* Attack Timeline */
+    .attack-timeline {
+      background: #1a1a2e;
+      border-radius: 8px;
+      padding: 1.5rem;
+      color: #e0e0e0;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.8rem;
+      overflow-x: auto;
+    }
+
+    .attack-timeline .log-line {
+      padding: 0.25rem 0;
+      display: flex;
+      gap: 1rem;
+    }
+
+    .attack-timeline .timestamp {
+      color: #888;
+      min-width: 180px;
+    }
+
+    .attack-timeline .level-warning {
+      color: var(--warning);
+    }
+
+    .attack-timeline .level-danger {
+      color: var(--danger);
+    }
+
+    .attack-timeline .level-info {
+      color: var(--cyan);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔒 Flow 2: Security Vulnerability Discovery</h1>
+    <p class="subtitle">
+      A real-world ITIL scenario: Critical SQL injection vulnerability discovered in production, 
+      leading to multiple incidents, emergency changes, and a security patch release.
+    </p>
+
+    <!-- Navigation -->
+    <nav class="nav">
+      <ul>
+        <li><a href="#scenario">Scenario</a></li>
+        <li><a href="#timeline">Timeline</a></li>
+        <li><a href="#flow-diagram">Flow Diagram</a></li>
+        <li><a href="#problem-view">PRB-050 View</a></li>
+        <li><a href="#change-view">CHG-150 View</a></li>
+        <li><a href="#incident-view">INC-401 View</a></li>
+        <li><a href="#release-view">REL-075 View</a></li>
+        <li><a href="#comparison">Flow Comparison</a></li>
+      </ul>
+    </nav>
+
+    <!-- Scenario Overview -->
+    <section id="scenario">
+      <h2>📋 Scenario Overview</h2>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3 style="margin: 0;">The Security Incident</h3>
+          <span class="severity-critical">🚨 CRITICAL SEVERITY</span>
+        </div>
+        <div class="card-body">
+          <p style="margin-bottom: 1rem;">
+            On March 15, 2024, the security team discovers a <strong>critical SQL injection vulnerability</strong> 
+            in the customer portal's search functionality. This vulnerability could allow attackers to 
+            extract sensitive customer data from the database.
+          </p>
+          
+          <div class="attack-timeline">
+            <div class="log-line">
+              <span class="timestamp">[2024-03-15 02:14:33]</span>
+              <span class="level-warning">[WARN] Unusual query pattern detected from IP 192.168.1.45</span>
+            </div>
+            <div class="log-line">
+              <span class="timestamp">[2024-03-15 02:14:35]</span>
+              <span class="level-danger">[ALERT] SQL injection attempt: ' OR '1'='1' --</span>
+            </div>
+            <div class="log-line">
+              <span class="timestamp">[2024-03-15 02:14:36]</span>
+              <span class="level-danger">[ALERT] Potential data exfiltration detected</span>
+            </div>
+            <div class="log-line">
+              <span class="timestamp">[2024-03-15 02:15:01]</span>
+              <span class="level-info">[INFO] WAF blocked malicious request</span>
+            </div>
+            <div class="log-line">
+              <span class="timestamp">[2024-03-15 02:15:02]</span>
+              <span class="level-info">[INFO] Security incident auto-created: INC-401</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="stat-value" style="color: var(--danger);">1</div>
+          <div class="stat-label">Problem Identified</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" style="color: var(--danger);">3</div>
+          <div class="stat-label">Incidents Reported</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" style="color: var(--primary);">2</div>
+          <div class="stat-label">Emergency Changes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" style="color: var(--success);">1</div>
+          <div class="stat-label">Security Patch Released</div>
+        </div>
+      </div>
+
+      <div class="info-box danger">
+        <div class="info-box-title">⚠️ What Makes This Different from Flow 1 & 2</div>
+        <p>
+          This flow starts with a <strong>Problem</strong> (root cause analysis) that triggers 
+          emergency changes and is linked to multiple related incidents. It demonstrates how 
+          a single root cause (Problem) can be the initiating event for remediation work while 
+          also being discovered through multiple symptom incidents.
+        </p>
+      </div>
+    </section>
+
+    <!-- Tickets Created -->
+    <section class="section">
+      <h2>🎫 Tickets in This Flow</h2>
+      
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Type</th>
+              <th>Title</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Role in Flow</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>INC-401</strong></td>
+              <td><span class="badge badge-incident">Incident</span></td>
+              <td>SQL injection attack detected on customer portal</td>
+              <td><span class="status status-resolved">Resolved</span></td>
+              <td><span class="badge-high">Critical</span></td>
+              <td>Initial symptom - triggered investigation</td>
+            </tr>
+            <tr>
+              <td><strong>INC-402</strong></td>
+              <td><span class="badge badge-incident">Incident</span></td>
+              <td>Customer portal search returning errors</td>
+              <td><span class="status status-resolved">Resolved</span></td>
+              <td><span class="badge-high">High</span></td>
+              <td>User-reported symptom of same vulnerability</td>
+            </tr>
+            <tr>
+              <td><strong>INC-403</strong></td>
+              <td><span class="badge badge-incident">Incident</span></td>
+              <td>Suspicious database queries from application server</td>
+              <td><span class="status status-resolved">Resolved</span></td>
+              <td><span class="badge-high">Critical</span></td>
+              <td>DBA team detected related symptom</td>
+            </tr>
+            <tr style="background: var(--warning-light);">
+              <td><strong>PRB-050</strong></td>
+              <td><span class="badge badge-problem">Problem</span></td>
+              <td>SQL injection vulnerability in customer portal search</td>
+              <td><span class="status status-resolved">Resolved</span></td>
+              <td><span class="badge-critical">Critical</span></td>
+              <td>🔑 Root cause - links all incidents</td>
+            </tr>
+            <tr>
+              <td><strong>CHG-150</strong></td>
+              <td><span class="badge badge-change">Change</span></td>
+              <td>Emergency: Deploy SQL injection fix to portal</td>
+              <td><span class="status status-closed">Closed</span></td>
+              <td><span class="badge-critical">Emergency</span></td>
+              <td>Code fix deployment</td>
+            </tr>
+            <tr>
+              <td><strong>CHG-151</strong></td>
+              <td><span class="badge badge-change">Change</span></td>
+              <td>Emergency: Update WAF rules for SQL injection</td>
+              <td><span class="status status-closed">Closed</span></td>
+              <td><span class="badge-critical">Emergency</span></td>
+              <td>WAF mitigation deployment</td>
+            </tr>
+            <tr>
+              <td><strong>REL-075</strong></td>
+              <td><span class="badge badge-release">Release</span></td>
+              <td>Security Patch Release v2.5.1</td>
+              <td><span class="status status-closed">Closed</span></td>
+              <td><span class="badge-high">High</span></td>
+              <td>Bundled security patch</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Timeline -->
+    <section id="timeline" class="section">
+      <h2>⏱️ Event Timeline</h2>
+      
+      <div class="timeline">
+        <div class="timeline-item incident">
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <span class="badge badge-incident">Incident</span>
+              <span class="timeline-title">INC-401 Created</span>
+            </div>
+            <div class="timeline-date">March 15, 2024 - 02:15 AM</div>
+            <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+              Automated security alert creates incident: SQL injection attack detected on customer portal
+            </p>
+          </div>
+        </div>
+
+        <div class="timeline-item incident">
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <span class="badge badge-incident">Incident</span>
+              <span class="timeline-title">INC-402 Created</span>
+            </div>
+            <div class="timeline-date">March 15, 2024 - 06:30 AM</div>
+            <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+              Support ticket from user: "Search is broken and showing weird error messages"
+            </p>
+          </div>
+        </div>
+
+        <div class="timeline-item incident">
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <span class="badge badge-incident">Incident</span>
+              <span class="timeline-title">INC-403 Created</span>
+            </div>
+            <div class="timeline-date">March 15, 2024 - 08:45 AM</div>
+            <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+              DBA creates incident: Suspicious database queries detected from app server
+            </p>
+          </div>
+        </div>
+
+        <div class="timeline-item problem">
+          <div class="timeline-content" style="border-color: var(--warning); border-width: 2px;">
+            <div class="timeline-header">
+              <span class="badge badge-problem">Problem</span>
+              <span class="timeline-title">PRB-050 Created</span>
+              <span class="severity-critical">ROOT CAUSE</span>
+            </div>
+            <div class="timeline-date">March 15, 2024 - 09:30 AM</div>
+            <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+              Security team creates Problem ticket after correlating INC-401, INC-402, INC-403.
+              Root cause identified: Missing parameterized queries in search API.
+            </p>
+          </div>
+        </div>
+
+        <div class="timeline-item change">
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <span class="badge badge-change">Change</span>
+              <span class="timeline-title">CHG-151 Created (WAF Rules)</span>
+            </div>
+            <div class="timeline-date">March 15, 2024 - 10:00 AM</div>
+            <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+              Emergency change to update WAF rules - immediate mitigation while code fix is prepared
+            </p>
+          </div>
+        </div>
+
+        <div class="timeline-item change">
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <span class="badge badge-change">Change</span>
+              <span class="timeline-title">CHG-150 Created (Code Fix)</span>
+            </div>
+            <div class="timeline-date">March 15, 2024 - 10:30 AM</div>
+            <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+              Emergency change to deploy SQL injection fix - parameterized queries implementation
+            </p>
+          </div>
+        </div>
+
+        <div class="timeline-item release">
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <span class="badge badge-release">Release</span>
+              <span class="timeline-title">REL-075 Created</span>
+            </div>
+            <div class="timeline-date">March 15, 2024 - 11:00 AM</div>
+            <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+              Security patch release created to bundle both emergency changes for coordinated deployment
+            </p>
+          </div>
+        </div>
+
+        <div class="timeline-item release">
+          <div class="timeline-content" style="border-color: var(--success); background: var(--success-light);">
+            <div class="timeline-header">
+              <span class="badge badge-release">Release</span>
+              <span class="timeline-title">REL-075 Deployed</span>
+              <span class="status status-resolved">✓ COMPLETE</span>
+            </div>
+            <div class="timeline-date">March 15, 2024 - 02:00 PM</div>
+            <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+              Security patch deployed to production. Vulnerability remediated. All incidents resolved.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flow Diagram -->
+    <section id="flow-diagram" class="section">
+      <h2>🔀 Causality Flow Diagram</h2>
+      
+      <div class="flow-diagram">
+        <svg width="100%" height="500" viewBox="0 0 1100 500">
+          <defs>
+            <marker id="arrowhead-gray" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#9ca3af"/>
+            </marker>
+            <marker id="arrowhead-danger" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444"/>
+            </marker>
+            <marker id="arrowhead-warning" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b"/>
+            </marker>
+            <marker id="arrowhead-primary" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#4f46e5"/>
+            </marker>
+            <marker id="arrowhead-success" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+            </marker>
+          </defs>
+
+          <!-- Incidents Column -->
+          <g transform="translate(50, 50)">
+            <text x="60" y="-10" font-size="12" fill="#6b7280" text-anchor="middle">SYMPTOMS</text>
+            
+            <!-- INC-401 -->
+            <rect x="0" y="0" width="150" height="70" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+            <text x="75" y="25" font-size="11" fill="#b91c1c" text-anchor="middle" font-weight="600">INC-401</text>
+            <text x="75" y="42" font-size="9" fill="#374151" text-anchor="middle">SQL injection attack</text>
+            <text x="75" y="55" font-size="9" fill="#374151" text-anchor="middle">detected</text>
+
+            <!-- INC-402 -->
+            <rect x="0" y="90" width="150" height="70" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+            <text x="75" y="115" font-size="11" fill="#b91c1c" text-anchor="middle" font-weight="600">INC-402</text>
+            <text x="75" y="132" font-size="9" fill="#374151" text-anchor="middle">Search errors</text>
+            <text x="75" y="145" font-size="9" fill="#374151" text-anchor="middle">reported by users</text>
+
+            <!-- INC-403 -->
+            <rect x="0" y="180" width="150" height="70" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+            <text x="75" y="205" font-size="11" fill="#b91c1c" text-anchor="middle" font-weight="600">INC-403</text>
+            <text x="75" y="222" font-size="9" fill="#374151" text-anchor="middle">Suspicious DB</text>
+            <text x="75" y="235" font-size="9" fill="#374151" text-anchor="middle">queries detected</text>
+          </g>
+
+          <!-- Problem (Center) -->
+          <g transform="translate(350, 130)">
+            <text x="90" y="-20" font-size="12" fill="#6b7280" text-anchor="middle">ROOT CAUSE</text>
+            
+            <rect x="0" y="0" width="180" height="90" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+            <text x="90" y="30" font-size="13" fill="#b45309" text-anchor="middle" font-weight="700">PRB-050</text>
+            <text x="90" y="50" font-size="10" fill="#374151" text-anchor="middle">SQL Injection</text>
+            <text x="90" y="65" font-size="10" fill="#374151" text-anchor="middle">Vulnerability</text>
+            <text x="90" y="80" font-size="8" fill="#6b7280" text-anchor="middle">(Missing parameterized queries)</text>
+          </g>
+
+          <!-- Arrows from Incidents to Problem (initiated by - Problem caused Incidents) -->
+          <line x1="200" y1="85" x2="340" y2="165" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowhead-warning)"/>
+          <line x1="200" y1="175" x2="340" y2="175" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowhead-warning)"/>
+          <line x1="200" y1="265" x2="340" y2="185" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowhead-warning)"/>
+          
+          <text x="270" y="120" font-size="9" fill="#f59e0b" text-anchor="middle">initiated by</text>
+          <text x="270" y="168" font-size="9" fill="#f59e0b" text-anchor="middle">initiated by</text>
+          <text x="270" y="230" font-size="9" fill="#f59e0b" text-anchor="middle">initiated by</text>
+
+          <!-- Changes Column -->
+          <g transform="translate(650, 90)">
+            <text x="75" y="-20" font-size="12" fill="#6b7280" text-anchor="middle">REMEDIATION</text>
+            
+            <!-- CHG-151 (WAF) -->
+            <rect x="0" y="0" width="150" height="70" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+            <text x="75" y="25" font-size="11" fill="#4338ca" text-anchor="middle" font-weight="600">CHG-151</text>
+            <text x="75" y="42" font-size="9" fill="#374151" text-anchor="middle">Update WAF rules</text>
+            <text x="75" y="55" font-size="8" fill="#6b7280" text-anchor="middle">(Immediate mitigation)</text>
+
+            <!-- CHG-150 (Code Fix) -->
+            <rect x="0" y="90" width="150" height="70" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+            <text x="75" y="115" font-size="11" fill="#4338ca" text-anchor="middle" font-weight="600">CHG-150</text>
+            <text x="75" y="132" font-size="9" fill="#374151" text-anchor="middle">Deploy SQL fix</text>
+            <text x="75" y="145" font-size="8" fill="#6b7280" text-anchor="middle">(Permanent fix)</text>
+          </g>
+
+          <!-- Arrows from Problem to Changes -->
+          <line x1="530" y1="155" x2="640" y2="135" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrowhead-primary)"/>
+          <line x1="530" y1="195" x2="640" y2="215" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrowhead-primary)"/>
+          
+          <text x="585" y="125" font-size="9" fill="#4f46e5" text-anchor="middle">initiating</text>
+          <text x="585" y="225" font-size="9" fill="#4f46e5" text-anchor="middle">initiating</text>
+
+          <!-- Release -->
+          <g transform="translate(900, 145)">
+            <text x="75" y="-20" font-size="12" fill="#6b7280" text-anchor="middle">DEPLOYMENT</text>
+            
+            <rect x="0" y="0" width="150" height="80" rx="8" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+            <text x="75" y="28" font-size="11" fill="#047857" text-anchor="middle" font-weight="600">REL-075</text>
+            <text x="75" y="45" font-size="9" fill="#374151" text-anchor="middle">Security Patch</text>
+            <text x="75" y="58" font-size="9" fill="#374151" text-anchor="middle">Release v2.5.1</text>
+            <text x="75" y="72" font-size="8" fill="#6b7280" text-anchor="middle">(Both changes bundled)</text>
+          </g>
+
+          <!-- Arrows from Changes to Release -->
+          <line x1="800" y1="125" x2="890" y2="170" stroke="#10b981" stroke-width="2" marker-end="url(#arrowhead-success)"/>
+          <line x1="800" y1="215" x2="890" y2="200" stroke="#10b981" stroke-width="2" marker-end="url(#arrowhead-success)"/>
+          
+          <text x="850" y="135" font-size="9" fill="#10b981" text-anchor="middle">initiating</text>
+          <text x="850" y="230" font-size="9" fill="#10b981" text-anchor="middle">initiating</text>
+
+          <!-- Legend -->
+          <g transform="translate(50, 350)">
+            <rect x="0" y="0" width="1000" height="120" rx="8" fill="white" stroke="#e5e7eb"/>
+            <text x="500" y="25" font-size="12" fill="#374151" text-anchor="middle" font-weight="600">Relationship Legend</text>
+            
+            <!-- Solid line = initiating -->
+            <line x1="50" y1="55" x2="120" y2="55" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrowhead-primary)"/>
+            <text x="135" y="59" font-size="10" fill="#374151">A → B = "A initiating B" (A is CAUSE, B is EFFECT)</text>
+            
+            <!-- Dashed line = initiated by -->
+            <line x1="50" y1="85" x2="120" y2="85" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowhead-warning)"/>
+            <text x="135" y="89" font-size="10" fill="#374151">A → B (dashed) = "A initiated by B" (B is CAUSE, A is EFFECT)</text>
+            
+            <!-- Flow direction -->
+            <text x="650" y="55" font-size="10" fill="#6b7280">Flow: Symptoms → Root Cause → Remediation → Deployment</text>
+            <text x="650" y="75" font-size="10" fill="#6b7280">Problem PRB-050 is the central CAUSE linking incidents to changes</text>
+            <text x="650" y="95" font-size="10" fill="#6b7280">Incidents are EFFECTS of the underlying vulnerability (Problem)</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="info-box">
+        <div class="info-box-title">Understanding This Flow Pattern</div>
+        <p>
+          Unlike Flow 1 (Incident → Problem → Change) or Flow 2 (Service Request → Changes), 
+          this flow shows a <strong>Problem-Centric</strong> pattern where:
+        </p>
+        <ul style="margin-top: 0.5rem; margin-left: 1.5rem; font-size: 0.875rem;">
+          <li><strong>Incidents are symptoms</strong> - Multiple incidents point to the same root cause (Problem)</li>
+          <li><strong>Problem is the pivot</strong> - It's the central node that connects symptoms to remediation</li>
+          <li><strong>Changes are initiated BY the Problem</strong> - The Problem record is the CAUSE of the remediation work</li>
+          <li><strong>Release bundles multiple changes</strong> - Coordinated deployment of all fixes</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Problem View -->
+    <section id="problem-view" class="section">
+      <h2>🔍 PRB-050: Problem Ticket View</h2>
+      <p style="margin-bottom: 1rem;">
+        This is the root cause ticket - the SQL injection vulnerability. It acts as the central 
+        hub connecting all related incidents and the remediation changes.
+      </p>
+
+      <div class="ticket-preview">
+        <div class="ticket-header">
+          <span class="badge badge-problem">Problem</span>
+          <strong style="font-size: 1.1rem;">PRB-050</strong>
+          <span style="flex: 1; margin-left: 1rem; color: var(--gray-700);">
+            SQL injection vulnerability in customer portal search
+          </span>
+          <span class="status status-resolved">Resolved</span>
+          <span class="severity-critical">CRITICAL</span>
+        </div>
+        
+        <div class="ticket-tabs">
+          <div class="ticket-tab">Details</div>
+          <div class="ticket-tab">Updates</div>
+          <div class="ticket-tab active">Associations</div>
+          <div class="ticket-tab">Tasks</div>
+          <div class="ticket-tab">Attachments</div>
+        </div>
+
+        <div class="ticket-content">
+          <!-- Incidents Section -->
+          <div class="association-section">
+            <div class="association-header">
+              <div>
+                <div class="association-title">🔴 INCIDENTS (initiated by this Problem)</div>
+                <div class="association-subtitle">Symptoms/effects of this root cause vulnerability</div>
+              </div>
+              <div>
+                <button class="btn btn-primary btn-sm" style="margin-right: 0.5rem;">+ Create New</button>
+                <button class="btn btn-primary btn-sm" style="background: var(--gray-500);">+ Link Existing</button>
+              </div>
+            </div>
+            <div class="association-items">
+              <div class="association-item">
+                <div>
+                  <span class="badge badge-incident" style="margin-right: 0.5rem;">Incident</span>
+                  <span class="association-item-id">INC-401</span>
+                  <span class="association-item-title">SQL injection attack detected on customer portal</span>
+                </div>
+                <div>
+                  <span class="status status-resolved">Resolved</span>
+                  <button class="btn btn-ghost btn-sm">×</button>
+                </div>
+              </div>
+              <div class="association-item">
+                <div>
+                  <span class="badge badge-incident" style="margin-right: 0.5rem;">Incident</span>
+                  <span class="association-item-id">INC-402</span>
+                  <span class="association-item-title">Customer portal search returning errors</span>
+                </div>
+                <div>
+                  <span class="status status-resolved">Resolved</span>
+                  <button class="btn btn-ghost btn-sm">×</button>
+                </div>
+              </div>
+              <div class="association-item">
+                <div>
+                  <span class="badge badge-incident" style="margin-right: 0.5rem;">Incident</span>
+                  <span class="association-item-id">INC-403</span>
+                  <span class="association-item-title">Suspicious database queries from application server</span>
+                </div>
+                <div>
+                  <span class="status status-resolved">Resolved</span>
+                  <button class="btn btn-ghost btn-sm">×</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Changes Section -->
+          <div class="association-section">
+            <div class="association-header">
+              <div>
+                <div class="association-title">🔵 CHANGES (initiating)</div>
+                <div class="association-subtitle">Remediation work initiated by this Problem</div>
+              </div>
+              <div>
+                <button class="btn btn-primary btn-sm" style="margin-right: 0.5rem;">+ Create New</button>
+                <button class="btn btn-primary btn-sm" style="background: var(--gray-500);">+ Link Existing</button>
+              </div>
+            </div>
+            <div class="association-items">
+              <div class="association-item">
+                <div>
+                  <span class="badge badge-change" style="margin-right: 0.5rem;">Change</span>
+                  <span class="association-item-id">CHG-151</span>
+                  <span class="association-item-title">Emergency: Update WAF rules for SQL injection</span>
+                </div>
+                <div>
+                  <span class="status status-closed">Closed</span>
+                  <button class="btn btn-ghost btn-sm">×</button>
+                </div>
+              </div>
+              <div class="association-item">
+                <div>
+                  <span class="badge badge-change" style="margin-right: 0.5rem;">Change</span>
+                  <span class="association-item-id">CHG-150</span>
+                  <span class="association-item-title">Emergency: Deploy SQL injection fix to portal</span>
+                </div>
+                <div>
+                  <span class="status status-closed">Closed</span>
+                  <button class="btn btn-ghost btn-sm">×</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box warning">
+        <div class="info-box-title">💡 Problem's Dual Role in Associations</div>
+        <p>
+          <strong>PRB-050 is both an EFFECT and a CAUSE:</strong><br>
+          • As an EFFECT: The incidents "revealed" or "discovered" the vulnerability<br>
+          • As a CAUSE: The Problem "initiates" the changes needed to fix it<br><br>
+          In the Associations tab, we show incidents as "initiated by this Problem" because 
+          conceptually the vulnerability (Problem) is what caused the incidents to occur.
+        </p>
+      </div>
+    </section>
+
+    <!-- Change View -->
+    <section id="change-view" class="section">
+      <h2>🔧 CHG-150: Emergency Change View</h2>
+      <p style="margin-bottom: 1rem;">
+        The code fix change - implements parameterized queries to permanently fix the SQL injection vulnerability.
+      </p>
+
+      <div class="ticket-preview">
+        <div class="ticket-header">
+          <span class="badge badge-change">Change</span>
+          <strong style="font-size: 1.1rem;">CHG-150</strong>
+          <span style="flex: 1; margin-left: 1rem; color: var(--gray-700);">
+            Emergency: Deploy SQL injection fix to portal
+          </span>
+          <span class="status status-closed">Closed</span>
+          <span class="severity-critical">EMERGENCY</span>
+        </div>
+        
+        <div class="ticket-tabs">
+          <div class="ticket-tab">Details</div>
+          <div class="ticket-tab">Updates</div>
+          <div class="ticket-tab active">Associations</div>
+          <div class="ticket-tab">Tasks</div>
+          <div class="ticket-tab">Approvals</div>
+        </div>
+
+        <div class="ticket-content">
+          <!-- Problem Section -->
+          <div class="association-section">
+            <div class="association-header">
+              <div>
+                <div class="association-title">🟡 PROBLEM (initiated by)</div>
+                <div class="association-subtitle">Root cause that triggered this change</div>
+              </div>
+              <button class="btn btn-primary btn-sm">+ Link Existing</button>
+            </div>
+            <div class="association-items">
+              <div class="association-item" style="background: var(--warning-light);">
+                <div>
+                  <span class="badge badge-problem" style="margin-right: 0.5rem;">Problem</span>
+                  <span class="association-item-id">PRB-050</span>
+                  <span class="association-item-title">SQL injection vulnerability in customer portal search</span>
+                </div>
+                <div>
+                  <span class="status status-resolved">Resolved</span>
+                  <button class="btn btn-ghost btn-sm">×</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Incidents Section -->
+          <div class="association-section">
+            <div class="association-header">
+              <div>
+                <div class="association-title">🔴 INCIDENTS (initiating)</div>
+                <div class="association-subtitle">Incidents that may occur as a result of this change</div>
+              </div>
+              <div>
+                <button class="btn btn-primary btn-sm" style="margin-right: 0.5rem;">+ Create New</button>
+                <button class="btn btn-primary btn-sm" style="background: var(--gray-500);">+ Link Existing</button>
+              </div>
+            </div>
+            <div class="association-empty">
+              No incidents initiated by this change (good! no regressions)
+            </div>
+          </div>
+
+          <!-- Release Section -->
+          <div class="association-section">
+            <div class="association-header">
+              <div>
+                <div class="association-title">🟢 RELEASE (initiating)</div>
+                <div class="association-subtitle">Release package containing this change</div>
+              </div>
+              <div>
+                <button class="btn btn-primary btn-sm" style="margin-right: 0.5rem;">+ Create New</button>
+                <button class="btn btn-primary btn-sm" style="background: var(--gray-500);">+ Link Existing</button>
+              </div>
+            </div>
+            <div class="association-items">
+              <div class="association-item">
+                <div>
+                  <span class="badge badge-release" style="margin-right: 0.5rem;">Release</span>
+                  <span class="association-item-id">REL-075</span>
+                  <span class="association-item-title">Security Patch Release v2.5.1</span>
+                </div>
+                <div>
+                  <span class="status status-closed">Closed</span>
+                  <button class="btn btn-ghost btn-sm">×</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Incident View -->
+    <section id="incident-view" class="section">
+      <h2>🚨 INC-401: Incident View</h2>
+      <p style="margin-bottom: 1rem;">
+        The first incident created - an automated security alert that triggered the investigation.
+      </p>
+
+      <div class="ticket-preview">
+        <div class="ticket-header">
+          <span class="badge badge-incident">Incident</span>
+          <strong style="font-size: 1.1rem;">INC-401</strong>
+          <span style="flex: 1; margin-left: 1rem; color: var(--gray-700);">
+            SQL injection attack detected on customer portal
+          </span>
+          <span class="status status-resolved">Resolved</span>
+          <span class="badge-high">Critical</span>
+        </div>
+        
+        <div class="ticket-tabs">
+          <div class="ticket-tab">Details</div>
+          <div class="ticket-tab">Updates</div>
+          <div class="ticket-tab active">Associations</div>
+          <div class="ticket-tab">Tasks</div>
+        </div>
+
+        <div class="ticket-content">
+          <!-- Problem Section -->
+          <div class="association-section">
+            <div class="association-header">
+              <div>
+                <div class="association-title">🟡 PROBLEM (initiating)</div>
+                <div class="association-subtitle">Root cause investigation created from this incident</div>
+              </div>
+              <div>
+                <button class="btn btn-primary btn-sm" style="margin-right: 0.5rem;">+ Create New</button>
+                <button class="btn btn-primary btn-sm" style="background: var(--gray-500);">+ Link Existing</button>
+              </div>
+            </div>
+            <div class="association-items">
+              <div class="association-item" style="background: var(--warning-light);">
+                <div>
+                  <span class="badge badge-problem" style="margin-right: 0.5rem;">Problem</span>
+                  <span class="association-item-id">PRB-050</span>
+                  <span class="association-item-title">SQL injection vulnerability in customer portal search</span>
+                </div>
+                <div>
+                  <span class="status status-resolved">Resolved</span>
+                  <button class="btn btn-ghost btn-sm">×</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Change Section (initiated by) -->
+          <div class="association-section">
+            <div class="association-header">
+              <div>
+                <div class="association-title">🔵 CHANGE (initiated by)</div>
+                <div class="association-subtitle">Changes that may have caused this incident (regression tracking)</div>
+              </div>
+              <button class="btn btn-primary btn-sm">+ Link Existing</button>
+            </div>
+            <div class="association-empty">
+              Not a regression - this incident was not caused by a change
+            </div>
+          </div>
+
+          <!-- Related Incidents -->
+          <div class="association-section">
+            <div class="association-header">
+              <div>
+                <div class="association-title">🔴 RELATED INCIDENTS</div>
+                <div class="association-subtitle">Other incidents related to the same root cause</div>
+              </div>
+              <button class="btn btn-primary btn-sm">+ Link Existing</button>
+            </div>
+            <div class="association-items">
+              <div class="association-item">
+                <div>
+                  <span class="badge badge-incident" style="margin-right: 0.5rem;">Incident</span>
+                  <span class="association-item-id">INC-402</span>
+                  <span class="association-item-title">Customer portal search returning errors</span>
+                </div>
+                <div>
+                  <span class="status status-resolved">Resolved</span>
+                </div>
+              </div>
+              <div class="association-item">
+                <div>
+                  <span class="badge badge-incident" style="margin-right: 0.5rem;">Incident</span>
+                  <span class="association-item-id">INC-403</span>
+                  <span class="association-item-title">Suspicious database queries from application server</span>
+                </div>
+                <div>
+                  <span class="status status-resolved">Resolved</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <div class="info-box-title">📝 Note on Incident's Associations</div>
+        <p>
+          From INC-401's perspective, the Problem (PRB-050) appears under "initiating" because 
+          the incident contributed to discovering/creating the Problem record. However, conceptually, 
+          the vulnerability (Problem) is what caused the incident symptoms to manifest.
+        </p>
+      </div>
+    </section>
+
+    <!-- Release View -->
+    <section id="release-view" class="section">
+      <h2>📦 REL-075: Release View</h2>
+      <p style="margin-bottom: 1rem;">
+        The security patch release that bundles both emergency changes for coordinated deployment.
+      </p>
+
+      <div class="ticket-preview">
+        <div class="ticket-header">
+          <span class="badge badge-release">Release</span>
+          <strong style="font-size: 1.1rem;">REL-075</strong>
+          <span style="flex: 1; margin-left: 1rem; color: var(--gray-700);">
+            Security Patch Release v2.5.1
+          </span>
+          <span class="status status-closed">Closed</span>
+        </div>
+        
+        <div class="ticket-tabs">
+          <div class="ticket-tab">Details</div>
+          <div class="ticket-tab">Updates</div>
+          <div class="ticket-tab active">Associations</div>
+          <div class="ticket-tab">Deployment</div>
+        </div>
+
+        <div class="ticket-content">
+          <!-- Changes Section -->
+          <div class="association-section">
+            <div class="association-header">
+              <div>
+                <div class="association-title">🔵 CHANGES (initiated by)</div>
+                <div class="association-subtitle">Changes included in this release</div>
+              </div>
+              <button class="btn btn-primary btn-sm">+ Link Existing</button>
+            </div>
+            <div class="association-items">
+              <div class="association-item">
+                <div>
+                  <span class="badge badge-change" style="margin-right: 0.5rem;">Change</span>
+                  <span class="association-item-id">CHG-151</span>
+                  <span class="association-item-title">Emergency: Update WAF rules for SQL injection</span>
+                </div>
+                <div>
+                  <span class="status status-closed">Closed</span>
+                  <button class="btn btn-ghost btn-sm">×</button>
+                </div>
+              </div>
+              <div class="association-item">
+                <div>
+                  <span class="badge badge-change" style="margin-right: 0.5rem;">Change</span>
+                  <span class="association-item-id">CHG-150</span>
+                  <span class="association-item-title">Emergency: Deploy SQL injection fix to portal</span>
+                </div>
+                <div>
+                  <span class="status status-closed">Closed</span>
+                  <button class="btn btn-ghost btn-sm">×</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Incidents Section -->
+          <div class="association-section">
+            <div class="association-header">
+              <div>
+                <div class="association-title">🔴 INCIDENTS (initiating)</div>
+                <div class="association-subtitle">Incidents caused by this release (rollback tracking)</div>
+              </div>
+              <div>
+                <button class="btn btn-primary btn-sm" style="margin-right: 0.5rem;">+ Create New</button>
+                <button class="btn btn-primary btn-sm" style="background: var(--gray-500);">+ Link Existing</button>
+              </div>
+            </div>
+            <div class="association-empty">
+              No incidents caused by this release ✓
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparison Section -->
+    <section id="comparison" class="section">
+      <h2>📊 Flow Pattern Comparison</h2>
+      
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Aspect</th>
+              <th>Flow 1: Production Bug</th>
+              <th>Flow 2: Employee Onboarding</th>
+              <th>Flow 3: Security Vulnerability</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Starting Point</strong></td>
+              <td>Single Incident (INC-001)</td>
+              <td>Service Request (SR-101)</td>
+              <td>Multiple Incidents (INC-401, 402, 403)</td>
+            </tr>
+            <tr>
+              <td><strong>Central Hub</strong></td>
+              <td>Problem (PRB-001)</td>
+              <td>Service Request (SR-101)</td>
+              <td>Problem (PRB-050)</td>
+            </tr>
+            <tr>
+              <td><strong>Problem's Role</strong></td>
+              <td>Root cause analysis</td>
+              <td>N/A (no Problem)</td>
+              <td>Root cause + remediation trigger</td>
+            </tr>
+            <tr>
+              <td><strong>Changes Created</strong></td>
+              <td>1 Change</td>
+              <td>3 Changes (parallel)</td>
+              <td>2 Emergency Changes</td>
+            </tr>
+            <tr>
+              <td><strong>Change Trigger</strong></td>
+              <td>Problem</td>
+              <td>Service Request</td>
+              <td>Problem</td>
+            </tr>
+            <tr>
+              <td><strong>Regression?</strong></td>
+              <td>Yes (INC-002)</td>
+              <td>Yes (INC-301)</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td><strong>Priority</strong></td>
+              <td>High</td>
+              <td>Normal</td>
+              <td>Critical/Emergency</td>
+            </tr>
+            <tr>
+              <td><strong>Use Case</strong></td>
+              <td>Bug fix workflow</td>
+              <td>Planned work workflow</td>
+              <td>Security incident response</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top: 2rem;">Key Patterns Demonstrated</h3>
+      
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-header">
+            <span class="badge badge-incident">Flow 1</span>
+            <strong>Reactive: Incident → Problem</strong>
+          </div>
+          <div class="card-body">
+            <p style="font-size: 0.875rem;">
+              Single incident triggers investigation. Problem created for root cause analysis.
+              Change deployed. Regression incident occurs.
+            </p>
+            <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">
+              INC-001 → PRB-001 → CHG-001 → REL-001 → INC-002
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="badge badge-sr">Flow 2</span>
+            <strong>Proactive: Service Request</strong>
+          </div>
+          <div class="card-body">
+            <p style="font-size: 0.875rem;">
+              Planned work starts from Service Request. Multiple parallel changes created.
+              Release bundles changes. One change causes incident.
+            </p>
+            <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">
+              SR-101 → CHG-201/202/203 → REL-050 + INC-301
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="badge badge-problem">Flow 3</span>
+            <strong>Security: Problem-Centric</strong>
+          </div>
+          <div class="card-body">
+            <p style="font-size: 0.875rem;">
+              Multiple incidents reveal same root cause. Problem becomes central node.
+              Emergency changes created. No regression (successful fix).
+            </p>
+            <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">
+              INC-401/402/403 → PRB-050 → CHG-150/151 → REL-075
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Association Rules Summary -->
+    <section class="section">
+      <h2>📋 Association Rules Summary</h2>
+      
+      <div class="info-box success">
+        <div class="info-box-title">✅ This Flow Validates These Rules</div>
+        <p>
+          <strong>From Problem (PRB-050):</strong><br>
+          • Can create new Incidents (for regression tracking)<br>
+          • Can link existing Incidents (linked INC-401, 402, 403)<br>
+          • Can create new Changes (created CHG-150, CHG-151)<br><br>
+          
+          <strong>From Change (CHG-150):</strong><br>
+          • Can link existing Problem (linked PRB-050 as "initiated by")<br>
+          • Can create new Release (created REL-075)<br><br>
+          
+          <strong>From Incident (INC-401):</strong><br>
+          • Can create new Problem (created PRB-050)<br>
+          • Can link existing related Incidents<br><br>
+          
+          <strong>From Release (REL-075):</strong><br>
+          • Can link existing Changes (linked CHG-150, CHG-151)
+        </p>
+      </div>
+
+      <h3 style="margin-top: 2rem;">Complete Creation Rules Matrix</h3>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>From Ticket</th>
+              <th>Association Type</th>
+              <th>Create New?</th>
+              <th>Link Existing?</th>
+              <th>Rationale</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-incident">Incident</span></td>
+              <td>Problem</td>
+              <td class="check">✓</td>
+              <td class="check">✓</td>
+              <td>Root cause investigation</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-incident">Incident</span></td>
+              <td>Change (initiated by)</td>
+              <td class="check">✓</td>
+              <td class="check">✓</td>
+              <td>Fix requests</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-incident">Incident</span></td>
+              <td>Change (initiating)</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Retrospective - change already exists</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-problem">Problem</span></td>
+              <td>Change (initiated by)</td>
+              <td class="check">✓</td>
+              <td class="check">✓</td>
+              <td>Fix for root cause</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-problem">Problem</span></td>
+              <td>Change (initiating)</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Retrospective - change already exists</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-problem">Problem</span></td>
+              <td>Incident</td>
+              <td class="check">✓</td>
+              <td class="check">✓</td>
+              <td>Link symptoms or create regression incidents</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-change">Change</span></td>
+              <td>Release</td>
+              <td class="check">✓</td>
+              <td class="check">✓</td>
+              <td>Deployment planning</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-change">Change</span></td>
+              <td>Problem addressed</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Problem already exists</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-change">Change</span></td>
+              <td>Incident (initiated by)</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Regressions - incident already reported</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-change">Change</span></td>
+              <td>Incident (initiating)</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Retrospective</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-change">Change</span></td>
+              <td>Service Request (initiating)</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Retrospective</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-release">Release</span></td>
+              <td>Change</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Changes already exist</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-sr">Service Request</span></td>
+              <td>Change (initiated by)</td>
+              <td class="check">✓</td>
+              <td class="check">✓</td>
+              <td>Fulfillment changes</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-sr">Service Request</span></td>
+              <td>Change (initiating)</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Retrospective</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 2rem; color: var(--gray-500); font-size: 0.875rem;">
+      <p>Flow 3: Security Vulnerability Discovery | Ticket Associations Specification</p>
+      <p style="margin-top: 0.5rem;">
+        <a href="test.html">← Main Spec</a> |
+        <a href="ticket-associations-flow-2.html">Flow 2: Employee Onboarding</a>
+      </p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ticket Associations - New Employee Onboarding Flow</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #e0e7ff;
+      --success: #10b981;
+      --success-light: #d1fae5;
+      --warning: #f59e0b;
+      --warning-light: #fef3c7;
+      --danger: #ef4444;
+      --danger-light: #fee2e2;
+      --purple: #8b5cf6;
+      --purple-light: #ede9fe;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-900: #111827;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-900);
+      line-height: 1.6;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      color: var(--gray-900);
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      margin: 2rem 0 1rem;
+      color: var(--gray-700);
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 0.5rem;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      margin: 1.5rem 0 1rem;
+      color: var(--gray-700);
+    }
+
+    .subtitle {
+      color: var(--gray-500);
+      margin-bottom: 2rem;
+    }
+
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    /* Ticket Type Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-incident { background: var(--danger-light); color: #b91c1c; }
+    .badge-problem { background: var(--warning-light); color: #b45309; }
+    .badge-change { background: var(--primary-light); color: #4338ca; }
+    .badge-release { background: var(--success-light); color: #047857; }
+    .badge-sr { background: var(--purple-light); color: #6d28d9; }
+
+    /* Ticket Preview */
+    .ticket-preview {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+
+    .ticket-header {
+      background: var(--gray-100);
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .ticket-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--gray-200);
+      background: white;
+    }
+
+    .ticket-tab {
+      padding: 1rem 1.5rem;
+      font-size: 0.875rem;
+      color: var(--gray-500);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .ticket-tab:hover {
+      color: var(--gray-700);
+    }
+
+    .ticket-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 500;
+    }
+
+    .ticket-content {
+      padding: 1.5rem;
+    }
+
+    /* Association Sections */
+    .association-section {
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    .association-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .association-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--gray-700);
+    }
+
+    .association-subtitle {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      margin-top: 0.25rem;
+    }
+
+    .association-items {
+      padding: 0.5rem;
+    }
+
+    .association-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .association-item:hover {
+      background: var(--gray-50);
+    }
+
+    .association-item-id {
+      font-weight: 600;
+      color: var(--primary);
+      margin-right: 0.75rem;
+    }
+
+    .association-item-title {
+      color: var(--gray-700);
+    }
+
+    .association-empty {
+      padding: 1rem;
+      text-align: center;
+      color: var(--gray-500);
+      font-style: italic;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #4338ca;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--gray-500);
+    }
+
+    .btn-ghost:hover {
+      background: var(--gray-100);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+    }
+
+    /* Flow Diagram */
+    .flow-diagram {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 2rem 0;
+      overflow-x: auto;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th, td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    th {
+      background: var(--gray-50);
+      font-weight: 600;
+      color: var(--gray-700);
+    }
+
+    tr:hover td {
+      background: var(--gray-50);
+    }
+
+    .check {
+      color: var(--success);
+      font-weight: bold;
+    }
+
+    .cross {
+      color: var(--danger);
+      font-weight: bold;
+    }
+
+    /* Info Box */
+    .info-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.5rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+    }
+
+    .info-box-title {
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .info-box p {
+      color: var(--gray-700);
+      font-size: 0.875rem;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    /* Section */
+    .section {
+      margin: 3rem 0;
+      padding-top: 2rem;
+      border-top: 1px solid var(--gray-200);
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0.5rem;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--gray-300);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 1.5rem;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -1.5rem;
+      top: 0.25rem;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid white;
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .timeline-item.sr::before { background: var(--purple); box-shadow: 0 0 0 2px var(--purple); }
+    .timeline-item.change::before { background: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+    .timeline-item.release::before { background: var(--success); box-shadow: 0 0 0 2px var(--success); }
+    .timeline-item.incident::before { background: var(--danger); box-shadow: 0 0 0 2px var(--danger); }
+
+    .timeline-content {
+      background: white;
+      border-radius: 8px;
+      padding: 1rem;
+      border: 1px solid var(--gray-200);
+    }
+
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .timeline-title {
+      font-weight: 600;
+    }
+
+    .timeline-desc {
+      font-size: 0.875rem;
+      color: var(--gray-500);
+    }
+
+    /* Scenario Box */
+    .scenario-box {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 2rem;
+      border-radius: 16px;
+      margin-bottom: 2rem;
+    }
+
+    .scenario-box h2 {
+      color: white;
+      border-bottom: 2px solid rgba(255,255,255,0.3);
+      margin-top: 0;
+    }
+
+    .scenario-box p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎫 Ticket Associations - Flow Example 3</h1>
+    <p class="subtitle">New Employee Onboarding: Service Request → Changes → Release</p>
+
+    <!-- Scenario Description -->
+    <div class="scenario-box">
+      <h2 style="margin-top: 0;">📋 Scenario: New Employee Onboarding</h2>
+      <p>
+        <strong>Sarah</strong> joins the company as a new Software Engineer. HR submits a service request 
+        for her equipment and access setup. This triggers multiple changes that are bundled into a release.
+      </p>
+    </div>
+
+    <!-- The Story Timeline -->
+    <section>
+      <h2>📅 The Story Timeline</h2>
+      
+      <div class="timeline">
+        <div class="timeline-item sr">
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <span class="badge badge-sr">Service Request</span>
+              <span class="timeline-title">SR-101</span>
+            </div>
+            <div class="timeline-desc">
+              <strong>"New employee onboarding - Sarah Johnson"</strong><br>
+              HR requests laptop, email account, VPN access, and dev environment setup.
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item change">
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <span class="badge badge-change">Change</span>
+              <span class="timeline-title">CHG-201</span>
+            </div>
+            <div class="timeline-desc">
+              <strong>"Provision MacBook Pro for Sarah Johnson"</strong><br>
+              IT creates change to configure and ship laptop.
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item change">
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <span class="badge badge-change">Change</span>
+              <span class="timeline-title">CHG-202</span>
+            </div>
+            <div class="timeline-desc">
+              <strong>"Create email and AD account for Sarah Johnson"</strong><br>
+              IT creates change for email and Active Directory setup.
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item change">
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <span class="badge badge-change">Change</span>
+              <span class="timeline-title">CHG-203</span>
+            </div>
+            <div class="timeline-desc">
+              <strong>"Setup VPN and dev environment access"</strong><br>
+              IT creates change for VPN configuration and GitHub access.
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item release">
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <span class="badge badge-release">Release</span>
+              <span class="timeline-title">REL-050</span>
+            </div>
+            <div class="timeline-desc">
+              <strong>"Q1 2026 New Hire Batch Release"</strong><br>
+              All onboarding changes bundled for deployment on Sarah's start date.
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item incident">
+          <div class="timeline-content" style="border-color: var(--danger); background: #fef2f2;">
+            <div class="timeline-header">
+              <span class="badge badge-incident">Incident</span>
+              <span class="timeline-title" style="color: var(--danger);">INC-301</span>
+              <span style="background: #fee2e2; color: #ef4444; padding: 0.125rem 0.5rem; border-radius: 4px; font-size: 0.625rem; font-weight: 600;">ISSUE!</span>
+            </div>
+            <div class="timeline-desc">
+              <strong>"Sarah cannot access VPN - connection timeout"</strong><br>
+              Sarah reports issue on her first day. Investigation shows CHG-203 had a config error.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Complete Flow Diagram -->
+    <section class="section">
+      <h2>🔄 Complete Causality Graph</h2>
+      
+      <div class="flow-diagram" style="background: #1f2937; padding: 2rem; border-radius: 16px;">
+        <svg viewBox="0 0 1100 550" style="width: 100%; height: auto; min-height: 450px;">
+          <!-- Definitions for arrows -->
+          <defs>
+            <marker id="arrow-yellow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#fbbf24"/>
+            </marker>
+            <marker id="arrow-blue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#60a5fa"/>
+            </marker>
+            <marker id="arrow-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444"/>
+            </marker>
+          </defs>
+
+          <!-- Legend -->
+          <g transform="translate(20, 20)">
+            <rect x="0" y="0" width="280" height="80" fill="#374151" rx="8"/>
+            <text x="15" y="25" fill="white" font-size="12" font-weight="bold">LEGEND</text>
+            <line x1="15" y1="45" x2="45" y2="45" stroke="#fbbf24" stroke-width="3"/>
+            <text x="55" y="50" fill="#d1d5db" font-size="11">initiating (cause → effect)</text>
+            <line x1="15" y1="65" x2="45" y2="65" stroke="#ef4444" stroke-width="3"/>
+            <text x="55" y="70" fill="#d1d5db" font-size="11">causes issue (regression)</text>
+          </g>
+
+          <!-- SR-101 Node -->
+          <g transform="translate(50, 200)">
+            <rect width="160" height="90" fill="#ede9fe" stroke="#8b5cf6" stroke-width="3" rx="10"/>
+            <text x="80" y="25" text-anchor="middle" fill="#6b7280" font-size="10" text-transform="uppercase">Service Request</text>
+            <text x="80" y="50" text-anchor="middle" fill="#111827" font-size="16" font-weight="bold">SR-101</text>
+            <text x="80" y="70" text-anchor="middle" fill="#4b5563" font-size="9">New employee</text>
+            <text x="80" y="82" text-anchor="middle" fill="#4b5563" font-size="9">onboarding</text>
+          </g>
+
+          <!-- CHG-201 Node -->
+          <g transform="translate(350, 100)">
+            <rect width="160" height="80" fill="#eef2ff" stroke="#4f46e5" stroke-width="3" rx="10"/>
+            <text x="80" y="22" text-anchor="middle" fill="#6b7280" font-size="10" text-transform="uppercase">Change</text>
+            <text x="80" y="45" text-anchor="middle" fill="#111827" font-size="16" font-weight="bold">CHG-201</text>
+            <text x="80" y="65" text-anchor="middle" fill="#4b5563" font-size="9">Provision MacBook</text>
+          </g>
+
+          <!-- CHG-202 Node -->
+          <g transform="translate(350, 220)">
+            <rect width="160" height="80" fill="#eef2ff" stroke="#4f46e5" stroke-width="3" rx="10"/>
+            <text x="80" y="22" text-anchor="middle" fill="#6b7280" font-size="10" text-transform="uppercase">Change</text>
+            <text x="80" y="45" text-anchor="middle" fill="#111827" font-size="16" font-weight="bold">CHG-202</text>
+            <text x="80" y="65" text-anchor="middle" fill="#4b5563" font-size="9">Create email & AD</text>
+          </g>
+
+          <!-- CHG-203 Node -->
+          <g transform="translate(350, 340)">
+            <rect width="160" height="80" fill="#eef2ff" stroke="#4f46e5" stroke-width="3" rx="10"/>
+            <text x="80" y="22" text-anchor="middle" fill="#6b7280" font-size="10" text-transform="uppercase">Change</text>
+            <text x="80" y="45" text-anchor="middle" fill="#111827" font-size="16" font-weight="bold">CHG-203</text>
+            <text x="80" y="65" text-anchor="middle" fill="#4b5563" font-size="9">Setup VPN & dev env</text>
+          </g>
+
+          <!-- REL-050 Node -->
+          <g transform="translate(650, 200)">
+            <rect width="160" height="90" fill="#ecfdf5" stroke="#10b981" stroke-width="3" rx="10"/>
+            <text x="80" y="25" text-anchor="middle" fill="#6b7280" font-size="10" text-transform="uppercase">Release</text>
+            <text x="80" y="50" text-anchor="middle" fill="#111827" font-size="16" font-weight="bold">REL-050</text>
+            <text x="80" y="70" text-anchor="middle" fill="#4b5563" font-size="9">Q1 2026 New Hire</text>
+            <text x="80" y="82" text-anchor="middle" fill="#4b5563" font-size="9">Batch Release</text>
+          </g>
+
+          <!-- INC-301 Node (Issue) -->
+          <g transform="translate(650, 400)">
+            <rect width="160" height="80" fill="#fef2f2" stroke="#ef4444" stroke-width="3" rx="10"/>
+            <rect x="-5" y="-5" width="170" height="90" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,5" rx="12"/>
+            <text x="80" y="22" text-anchor="middle" fill="#6b7280" font-size="10" text-transform="uppercase">Incident</text>
+            <text x="80" y="45" text-anchor="middle" fill="#111827" font-size="16" font-weight="bold">INC-301</text>
+            <text x="80" y="65" text-anchor="middle" fill="#ef4444" font-size="9" font-weight="bold">VPN connection failed!</text>
+          </g>
+
+          <!-- Arrow: SR-101 → CHG-201 -->
+          <path d="M 210 220 L 350 150" stroke="#fbbf24" stroke-width="3" fill="none" marker-end="url(#arrow-yellow)"/>
+          
+          <!-- Arrow: SR-101 → CHG-202 -->
+          <path d="M 210 245 L 350 260" stroke="#fbbf24" stroke-width="3" fill="none" marker-end="url(#arrow-yellow)"/>
+          
+          <!-- Arrow: SR-101 → CHG-203 -->
+          <path d="M 210 270 L 350 360" stroke="#fbbf24" stroke-width="3" fill="none" marker-end="url(#arrow-yellow)"/>
+
+          <!-- Label for SR → Changes -->
+          <rect x="240" y="185" width="80" height="22" fill="#374151" rx="4"/>
+          <text x="280" y="201" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="bold">initiating</text>
+
+          <!-- Arrow: CHG-201 → REL-050 -->
+          <path d="M 510 140 L 650 230" stroke="#fbbf24" stroke-width="3" fill="none" marker-end="url(#arrow-yellow)"/>
+          
+          <!-- Arrow: CHG-202 → REL-050 -->
+          <path d="M 510 260 L 650 250" stroke="#fbbf24" stroke-width="3" fill="none" marker-end="url(#arrow-yellow)"/>
+          
+          <!-- Arrow: CHG-203 → REL-050 -->
+          <path d="M 510 370 L 650 270" stroke="#fbbf24" stroke-width="3" fill="none" marker-end="url(#arrow-yellow)"/>
+
+          <!-- Label for Changes → Release -->
+          <rect x="540" y="230" width="80" height="22" fill="#374151" rx="4"/>
+          <text x="580" y="246" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="bold">initiating</text>
+
+          <!-- Arrow: CHG-203 → INC-301 (causes issue) -->
+          <path d="M 510 400 L 650 430" stroke="#ef4444" stroke-width="3" fill="none" marker-end="url(#arrow-red)"/>
+          <rect x="530" y="395" width="100" height="22" fill="#374151" rx="4"/>
+          <text x="580" y="411" text-anchor="middle" fill="#ef4444" font-size="10" font-weight="bold">causes issue</text>
+
+          <!-- Flow Direction -->
+          <text x="550" y="530" text-anchor="middle" fill="#9ca3af" font-size="14" font-weight="bold">SERVICE REQUEST → CHANGES → RELEASE (+ INCIDENT)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- What Each Ticket Sees -->
+    <section class="section">
+      <h2>👁️ What Each Ticket Sees in Associations Tab</h2>
+
+      <div class="grid-4">
+        <!-- SR-101 sees -->
+        <div class="card" style="border-left: 4px solid #8b5cf6;">
+          <div class="card-body">
+            <h4 style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+              <span class="badge badge-sr">SR-101</span> sees:
+            </h4>
+            <table style="font-size: 0.8rem;">
+              <tr>
+                <td><strong>CHG-201</strong></td>
+                <td>Change <em style="color: #fbbf24;">initiated by</em> this SR</td>
+              </tr>
+              <tr>
+                <td><strong>CHG-202</strong></td>
+                <td>Change <em style="color: #fbbf24;">initiated by</em> this SR</td>
+              </tr>
+              <tr>
+                <td><strong>CHG-203</strong></td>
+                <td>Change <em style="color: #fbbf24;">initiated by</em> this SR</td>
+              </tr>
+            </table>
+            <p style="margin-top: 0.75rem; padding: 0.5rem; background: #ede9fe; border-radius: 4px; font-size: 0.75rem;">
+              <strong>SR-101 is the CAUSE</strong> → initiated 3 changes
+            </p>
+          </div>
+        </div>
+
+        <!-- CHG-203 sees -->
+        <div class="card" style="border-left: 4px solid #4f46e5;">
+          <div class="card-body">
+            <h4 style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+              <span class="badge badge-change">CHG-203</span> sees:
+            </h4>
+            <table style="font-size: 0.8rem;">
+              <tr>
+                <td><strong>SR-101</strong></td>
+                <td>SR <em style="color: #60a5fa;">initiating</em> this Change</td>
+              </tr>
+              <tr>
+                <td><strong>REL-050</strong></td>
+                <td>Release <em style="color: #fbbf24;">initiated by</em> this Change</td>
+              </tr>
+              <tr>
+                <td><strong style="color: #ef4444;">INC-301</strong></td>
+                <td>Incident <em style="color: #ef4444;">initiated by</em> this Change</td>
+              </tr>
+            </table>
+            <p style="margin-top: 0.75rem; padding: 0.5rem; background: #dbeafe; border-radius: 4px; font-size: 0.75rem;">
+              <strong>CHG-203 is EFFECT</strong> of SR-101<br>
+              <strong>CHG-203 is CAUSE</strong> of REL-050 & INC-301
+            </p>
+          </div>
+        </div>
+
+        <!-- REL-050 sees -->
+        <div class="card" style="border-left: 4px solid #10b981;">
+          <div class="card-body">
+            <h4 style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+              <span class="badge badge-release">REL-050</span> sees:
+            </h4>
+            <table style="font-size: 0.8rem;">
+              <tr>
+                <td><strong>CHG-201</strong></td>
+                <td>Change <em style="color: #60a5fa;">initiating</em> this Release</td>
+              </tr>
+              <tr>
+                <td><strong>CHG-202</strong></td>
+                <td>Change <em style="color: #60a5fa;">initiating</em> this Release</td>
+              </tr>
+              <tr>
+                <td><strong>CHG-203</strong></td>
+                <td>Change <em style="color: #60a5fa;">initiating</em> this Release</td>
+              </tr>
+            </table>
+            <p style="margin-top: 0.75rem; padding: 0.5rem; background: #d1fae5; border-radius: 4px; font-size: 0.75rem;">
+              <strong>REL-050 is the EFFECT</strong> → initiated by 3 changes
+            </p>
+          </div>
+        </div>
+
+        <!-- INC-301 sees -->
+        <div class="card" style="border-left: 4px solid #ef4444; background: #fef2f2;">
+          <div class="card-body">
+            <h4 style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+              <span class="badge badge-incident">INC-301</span> sees:
+            </h4>
+            <table style="font-size: 0.8rem;">
+              <tr>
+                <td><strong>CHG-203</strong></td>
+                <td>Change <em style="color: #60a5fa;">initiating</em> this Incident</td>
+              </tr>
+            </table>
+            <p style="margin-top: 0.75rem; padding: 0.5rem; background: #fee2e2; border-radius: 4px; font-size: 0.75rem;">
+              <strong>INC-301 is the EFFECT</strong> → initiated by CHG-203<br>
+              <span style="color: #ef4444;">⚠️ VPN config error in CHG-203!</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SR-101 Full View -->
+    <section class="section">
+      <h2><span class="badge badge-sr" style="font-size: 1rem;">SR-101</span> Service Request - Full Associations View</h2>
+      <p style="color: var(--gray-500); margin-bottom: 1rem;">This is what the service request (SR-101: "New employee onboarding - Sarah Johnson") sees in its Associations tab:</p>
+      
+      <div class="ticket-preview" style="border: 3px solid #8b5cf6;">
+        <div class="ticket-header" style="background: #ede9fe;">
+          <span class="badge badge-sr">Service Request</span>
+          <strong style="margin-left: 1rem;">SR-101</strong>
+          <span style="margin-left: 0.5rem; color: var(--gray-500);">New employee onboarding - Sarah Johnson</span>
+        </div>
+        <div class="ticket-tabs">
+          <div class="ticket-tab">Updates</div>
+          <div class="ticket-tab active">Associated Tickets</div>
+          <div class="ticket-tab">Related Tickets</div>
+          <div class="ticket-tab">Activity</div>
+        </div>
+        <div class="ticket-content">
+          <!-- Changes Initiated By Section -->
+          <div class="association-section" style="border: 2px solid #8b5cf6;">
+            <div class="association-header" style="background: #ede9fe;">
+              <div>
+                <div class="association-title" style="color: #6d28d9;">CHANGES INITIATED BY THIS SERVICE REQUEST</div>
+                <div class="association-subtitle">This service request caused these changes to be created</div>
+              </div>
+              <button class="btn btn-primary btn-sm">+ Associate</button>
+            </div>
+            <div class="association-items">
+              <div class="association-item">
+                <div>
+                  <span class="association-item-id">CHG-201</span>
+                  <span class="association-item-title">Provision MacBook Pro for Sarah Johnson</span>
+                </div>
+                <button class="btn btn-ghost btn-sm">✕</button>
+              </div>
+              <div class="association-item">
+                <div>
+                  <span class="association-item-id">CHG-202</span>
+                  <span class="association-item-title">Create email and AD account for Sarah Johnson</span>
+                </div>
+                <button class="btn btn-ghost btn-sm">✕</button>
+              </div>
+              <div class="association-item">
+                <div>
+                  <span class="association-item-id">CHG-203</span>
+                  <span class="association-item-title">Setup VPN and dev environment access</span>
+                  <span style="margin-left: 0.5rem; background: #fee2e2; color: #ef4444; padding: 0.125rem 0.5rem; border-radius: 4px; font-size: 0.625rem; font-weight: 600;">HAS ISSUE</span>
+                </div>
+                <button class="btn btn-ghost btn-sm">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Changes Initiating Section -->
+          <div class="association-section">
+            <div class="association-header">
+              <div>
+                <div class="association-title">CHANGES INITIATING THIS SERVICE REQUEST</div>
+                <div class="association-subtitle">Changes that caused this service request</div>
+              </div>
+              <button class="btn btn-primary btn-sm">+ Associate</button>
+            </div>
+            <div class="association-empty">
+              No changes associated
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INC-301 Full View -->
+    <section class="section">
+      <h2><span class="badge badge-incident" style="font-size: 1rem;">INC-301</span> Incident - Full Associations View</h2>
+      <p style="color: var(--gray-500); margin-bottom: 1rem;">This is what the incident (INC-301: "Sarah cannot access VPN") sees in its Associations tab:</p>
+      
+      <div class="ticket-preview" style="border: 3px solid #ef4444;">
+        <div class="ticket-header" style="background: #fef2f2;">
+          <span class="badge badge-incident">Incident</span>
+          <strong style="margin-left: 1rem;">INC-301</strong>
+          <span style="margin-left: 0.5rem; color: var(--gray-500);">Sarah cannot access VPN - connection timeout</span>
+          <span style="margin-left: auto; background: #fee2e2; color: #ef4444; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">⚠️ CONFIG ERROR</span>
+        </div>
+        <div class="ticket-tabs">
+          <div class="ticket-tab">Updates</div>
+          <div class="ticket-tab active">Associated Tickets</div>
+          <div class="ticket-tab">Related Tickets</div>
+          <div class="ticket-tab">Activity</div>
+        </div>
+        <div class="ticket-content">
+          <!-- Problem Section -->
+          <div class="association-section">
+            <div class="association-header">
+              <div>
+                <div class="association-title">PROBLEM</div>
+                <div class="association-subtitle">Underlying issue of this incident</div>
+              </div>
+              <button class="btn btn-primary btn-sm">+ Associate</button>
+            </div>
+            <div class="association-empty">
+              No problem associated yet
+              <div style="font-size: 0.75rem; color: var(--gray-400); margin-top: 0.25rem;">
+                (This was a one-time config error, not a recurring problem)
+              </div>
+            </div>
+          </div>
+
+          <!-- Changes Initiated By Section -->
+          <div class="association-section">
+            <div class="association-header">
+              <div>
+                <div class="association-title">CHANGES INITIATED BY THIS INCIDENT</div>
+                <div class="association-subtitle">This incident caused these changes to be created</div>
+              </div>
+              <button class="btn btn-primary btn-sm">+ Associate</button>
+            </div>
+            <div class="association-empty">
+              No changes initiated yet
+              <div style="font-size: 0.75rem; color: var(--gray-400); margin-top: 0.25rem;">
+                (Fix was applied directly to CHG-203, no new change needed)
+              </div>
+            </div>
+          </div>
+
+          <!-- Changes Initiating Section - THE KEY ONE -->
+          <div class="association-section" style="border: 2px solid #ef4444; background: #fef2f2;">
+            <div class="association-header" style="background: #fee2e2;">
+              <div>
+                <div class="association-title" style="color: #ef4444;">CHANGES INITIATING THIS INCIDENT</div>
+                <div class="association-subtitle">These changes caused this incident</div>
+              </div>
+              <button class="btn btn-primary btn-sm">+ Associate</button>
+            </div>
+            <div class="association-items">
+              <div class="association-item" style="background: #fef2f2; border: 1px dashed #ef4444; border-radius: 6px;">
+                <div>
+                  <span class="association-item-id">CHG-203</span>
+                  <span class="association-item-title">Setup VPN and dev environment access</span>
+                  <span style="margin-left: 0.5rem; background: #fee2e2; color: #ef4444; padding: 0.125rem 0.5rem; border-radius: 4px; font-size: 0.625rem; font-weight: 600;">CAUSED THIS INCIDENT</span>
+                </div>
+                <button class="btn btn-ghost btn-sm">✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Association Creation Summary -->
+    <section class="section">
+      <h2>📋 Association Creation Summary for This Flow</h2>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>I want to link...</th>
+              <th>From Ticket</th>
+              <th>Section to Use</th>
+              <th>Direction</th>
+              <th>Can Create New?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background: #ede9fe;">
+              <td>SR-101 → CHG-201/202/203</td>
+              <td><span class="badge badge-sr">SR-101</span></td>
+              <td>Changes <strong>initiated by</strong> this SR</td>
+              <td style="color: #fbbf24; font-weight: bold;">initiating</td>
+              <td class="check">✓ Yes</td>
+            </tr>
+            <tr style="background: #eef2ff;">
+              <td>SR-101 → CHG-203</td>
+              <td><span class="badge badge-change">CHG-203</span></td>
+              <td>Service Requests <strong>initiating</strong> this Change</td>
+              <td style="color: #60a5fa; font-weight: bold;">initiated by</td>
+              <td class="cross">✗ No</td>
+            </tr>
+            <tr style="background: #eef2ff;">
+              <td>CHG-201/202/203 → REL-050</td>
+              <td><span class="badge badge-change">CHG-*</span></td>
+              <td>Releases <strong>initiated by</strong> this Change</td>
+              <td style="color: #fbbf24; font-weight: bold;">initiating</td>
+              <td class="check">✓ Yes</td>
+            </tr>
+            <tr style="background: #ecfdf5;">
+              <td>CHG-201/202/203 → REL-050</td>
+              <td><span class="badge badge-release">REL-050</span></td>
+              <td>Changes <strong>initiating</strong> this Release</td>
+              <td style="color: #60a5fa; font-weight: bold;">initiated by</td>
+              <td class="cross">✗ No</td>
+            </tr>
+            <tr style="background: #fee2e2;">
+              <td>CHG-203 → INC-301</td>
+              <td><span class="badge badge-change">CHG-203</span></td>
+              <td>Incidents <strong>initiated by</strong> this Change</td>
+              <td style="color: #fbbf24; font-weight: bold;">initiating</td>
+              <td class="cross">✗ No</td>
+            </tr>
+            <tr style="background: #fee2e2;">
+              <td>CHG-203 → INC-301</td>
+              <td><span class="badge badge-incident">INC-301</span></td>
+              <td>Changes <strong>initiating</strong> this Incident</td>
+              <td style="color: #60a5fa; font-weight: bold;">initiated by</td>
+              <td class="cross">✗ No</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Key Insights -->
+    <section class="section">
+      <h2>💡 Key Insights from This Flow</h2>
+
+      <div class="grid-2">
+        <div class="info-box" style="background: #ede9fe; border-left-color: #8b5cf6;">
+          <div class="info-box-title" style="color: #6d28d9;">🎯 Service Request as Starting Point</div>
+          <p>A single Service Request (SR-101) can trigger <strong>multiple Changes</strong>. Each change is independently associated with the SR and can have its own lifecycle (including causing incidents).</p>
+        </div>
+
+        <div class="info-box" style="background: #d1fae5; border-left-color: #10b981;">
+          <div class="info-box-title" style="color: #047857;">📦 Release Bundles Multiple Changes</div>
+          <p>A Release (REL-050) aggregates multiple Changes. From the release's perspective, all these changes are <strong>"initiating"</strong> the release.</p>
+        </div>
+
+        <div class="info-box" style="background: #fef2f2; border-left-color: #ef4444;">
+          <div class="info-box-title" style="color: #ef4444;">⚠️ Tracing Issues Back to Changes</div>
+          <p>When an Incident (INC-301) occurs, the association to CHG-203 creates a clear <strong>audit trail</strong> showing which change caused the issue.</p>
+        </div>
+
+        <div class="info-box">
+          <div class="info-box-title">🔄 Bidirectional Visibility</div>
+          <p>The same association appears in <strong>both tickets</strong> with opposite labels. This ensures full traceability from either direction.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparison with Flow 1 -->
+    <section class="section">
+      <h2>📊 Comparison: This Flow vs Flow 1 (Button Bug)</h2>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Aspect</th>
+              <th>Flow 1 (Button Bug)</th>
+              <th>Flow 2 (Employee Onboarding)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Starting Point</strong></td>
+              <td><span class="badge badge-incident">Incident</span> INC-001</td>
+              <td><span class="badge badge-sr">Service Request</span> SR-101</td>
+            </tr>
+            <tr>
+              <td><strong>Problem Ticket</strong></td>
+              <td>Yes (PRB-001 for root cause)</td>
+              <td>No (one-time config error)</td>
+            </tr>
+            <tr>
+              <td><strong>Number of Changes</strong></td>
+              <td>1 change (CHG-001)</td>
+              <td>3 changes (CHG-201, 202, 203)</td>
+            </tr>
+            <tr>
+              <td><strong>Release</strong></td>
+              <td>Yes (REL-001 hotfix)</td>
+              <td>Yes (REL-050 batch release)</td>
+            </tr>
+            <tr>
+              <td><strong>Regression/Issue</strong></td>
+              <td>INC-002 (page crash)</td>
+              <td>INC-301 (VPN error)</td>
+            </tr>
+            <tr>
+              <td><strong>Use Case</strong></td>
+              <td>Bug fix lifecycle</td>
+              <td>Service fulfillment lifecycle</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Complete Creation Rules Matrix -->
+    <section class="section">
+      <h2>📋 Complete Creation Rules Matrix</h2>
+      
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>From Ticket</th>
+              <th>Association Type</th>
+              <th>Create New?</th>
+              <th>Link Existing?</th>
+              <th>Rationale</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-incident">Incident</span></td>
+              <td>Problem</td>
+              <td class="check">✓</td>
+              <td class="check">✓</td>
+              <td>Root cause investigation</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-incident">Incident</span></td>
+              <td>Change (initiated by)</td>
+              <td class="check">✓</td>
+              <td class="check">✓</td>
+              <td>Fix requests</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-incident">Incident</span></td>
+              <td>Change (initiating)</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Retrospective - change already exists</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-problem">Problem</span></td>
+              <td>Change (initiated by)</td>
+              <td class="check">✓</td>
+              <td class="check">✓</td>
+              <td>Fix for root cause</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-problem">Problem</span></td>
+              <td>Change (initiating)</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Retrospective - change already exists</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-problem">Problem</span></td>
+              <td>Incident</td>
+              <td class="check">✓</td>
+              <td class="check">✓</td>
+              <td>Link symptoms or create regression incidents</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-change">Change</span></td>
+              <td>Release</td>
+              <td class="check">✓</td>
+              <td class="check">✓</td>
+              <td>Deployment planning</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-change">Change</span></td>
+              <td>Problem addressed</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Problem already exists</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-change">Change</span></td>
+              <td>Incident (initiated by)</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Regressions - incident already reported</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-change">Change</span></td>
+              <td>Incident (initiating)</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Retrospective</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-change">Change</span></td>
+              <td>Service Request (initiating)</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Retrospective</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-release">Release</span></td>
+              <td>Change</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Changes already exist</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-sr">Service Request</span></td>
+              <td>Change (initiated by)</td>
+              <td class="check">✓</td>
+              <td class="check">✓</td>
+              <td>Fulfillment changes</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-sr">Service Request</span></td>
+              <td>Change (initiating)</td>
+              <td class="cross">✗</td>
+              <td class="check">✓</td>
+              <td>Retrospective</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>
